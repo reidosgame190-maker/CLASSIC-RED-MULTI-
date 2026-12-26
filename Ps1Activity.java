@@ -7,8 +7,6 @@ import android.view.Gravity;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
-import androidx.lifecycle.Lifecycle;
-
 import com.swordfish.libretrodroid.GLRetroView;
 import com.swordfish.libretrodroid.GLRetroViewData;
 import com.swordfish.libretrodroid.ShaderConfig;
@@ -25,8 +23,9 @@ public class Ps1Activity extends Activity {
 
         String gamePath = getIntent().getStringExtra("GAME_PATH");
 
-        if (gamePath == null) {
-            Toast.makeText(this, "Nenhum jogo selecionado",
+        if (gamePath == null || gamePath.isEmpty()) {
+            Toast.makeText(this,
+                    "Nenhum jogo selecionado",
                     Toast.LENGTH_LONG).show();
             finish();
             return;
@@ -36,12 +35,19 @@ public class Ps1Activity extends Activity {
             File saves = new File(getFilesDir(), "saves");
             File system = new File(getFilesDir(), "system");
 
-            saves.mkdirs();
-            system.mkdirs();
+            if (!saves.exists()) {
+                saves.mkdirs();
+            }
+
+            if (!system.exists()) {
+                system.mkdirs();
+            }
 
             GLRetroViewData data = new GLRetroViewData(this);
+
             data.coreFilePath =
                     "libpcsx_rearmed_libretro_android.so";
+
             data.gameFilePath = gamePath;
             data.systemDirectory = system.getAbsolutePath();
             data.savesDirectory = saves.getAbsolutePath();
@@ -52,11 +58,14 @@ public class Ps1Activity extends Activity {
             FrameLayout frame = new FrameLayout(this);
             frame.setBackgroundColor(0xFF000000);
 
-            frame.addView(retroView,
+            FrameLayout.LayoutParams params =
                     new FrameLayout.LayoutParams(
                             FrameLayout.LayoutParams.MATCH_PARENT,
                             FrameLayout.LayoutParams.MATCH_PARENT,
-                            Gravity.CENTER));
+                            Gravity.CENTER
+                    );
+
+            frame.addView(retroView, params);
 
             setContentView(frame);
 
@@ -66,6 +75,7 @@ public class Ps1Activity extends Activity {
             Toast.makeText(this,
                     "Erro ao iniciar PS1: " + e.getMessage(),
                     Toast.LENGTH_LONG).show();
+
             finish();
         }
     }
