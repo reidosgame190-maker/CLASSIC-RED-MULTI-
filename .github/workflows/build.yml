@@ -60,8 +60,25 @@ jobs:
               "app/src/main/jniLibs/$ABI/libpcsx_rearmed_libretro_android.so"
           done
 
+      - name: Verificar XML do Manifest
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          path = "app/src/main/AndroidManifest.xml"
+
+          try:
+              ET.parse(path)
+              print("Manifest XML válido!")
+          except ET.ParseError as e:
+              print("ERRO NO MANIFEST:")
+              print(e)
+              raise
+          PY
+
       - name: Compilar APK
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug --stacktrace --info
 
       - name: Publicar APK
         uses: actions/upload-artifact@v4
