@@ -22,28 +22,32 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Configurar Android SDK, NDK e CMake
+      - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
-            ndk;27.2.12479018
-            cmake;3.22.1
+
+      - name: Aceitar licenças e instalar ferramentas
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          yes | sdkmanager --licenses
+
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Verificar ferramentas nativas
+      - name: Verificar ferramentas
         run: |
-          echo "Verificando CMake..."
+          java -version
           cmake --version
-
-          echo "Verificando Android NDK..."
           ls "$ANDROID_HOME/ndk"
 
       - name: Baixar núcleo PS1
@@ -61,14 +65,17 @@ jobs:
 
             unzip -o "/tmp/pcsx-$ABI.zip" -d "/tmp/pcsx-$ABI"
 
-            CORE=$(find "/tmp/pcsx-$ABI" -name "pcsx_rearmed_libretro_android.so" -type f -print -quit)
+            CORE=$(find "/tmp/pcsx-$ABI" \
+              -name "pcsx_rearmed_libretro_android.so" \
+              -type f -print -quit)
 
             test -n "$CORE"
 
-            cp "$CORE" "app/src/main/jniLibs/$ABI/libpcsx_rearmed_libretro_android.so"
+            cp "$CORE" \
+              "app/src/main/jniLibs/$ABI/libpcsx_rearmed_libretro_android.so"
           done
 
-      - name: Verificar XML do Manifest
+      - name: Verificar Manifest XML
         run: |
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
