@@ -9,11 +9,17 @@ import android.view.Gravity;
 import android.view.View;
 import android.content.Intent;
 import android.net.Uri;
+import android.database.Cursor;
+import android.provider.OpenableColumns;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.ScrollView;
 import android.widget.Button;
 import android.widget.Toast;
+
+import java.io.File;
+import java.io.InputStream;
+import java.io.FileOutputStream;
 
 public class MainActivity extends Activity {
 
@@ -121,12 +127,69 @@ public class MainActivity extends Activity {
         intent.setType("*/*");
         intent.addCategory(Intent.CATEGORY_OPENABLE);
 
+        startActivityForResult(intent, PICK_PS1_GAME);
+    }
+
+    private String getFileName(Uri uri) {
+        String name = "jogo_ps1.chd";
+
+        try (Cursor cursor = getContentResolver()
+                .query(uri, null, null, null, null)) {
+
+            if (cursor != null &&
+                    cursor.moveToFirst()) {
+                int index = cursor.getColumnIndex(
+                        OpenableColumns.DISPLAY_NAME);
+
+                if (index >= 0) {
+                    name = cursor.getString(index);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+
+        return name.replaceAll("[^a-zA-Z0-9._-]", "_");
+    }
+
+    private void startPs1Game(Uri uri) {
         try {
-            startActivityForResult(intent, PICK_PS1_GAME);
+            File games = new File(getFilesDir(), "games");
+            games.mkdirs();
+
+            String fileName = getFileName(uri);
+            File gameFile = new File(games, fileName);
+
+            try (InputStream input =
+                    getContentResolver().openInputStream(uri);
+                 FileOutputStream output =
+                    new FileOutputStream(gameFile)) {
+
+                if (input == null) {
+                    throw new Exception("Não foi possível abrir o jogo.");
+                }
+
+                byte[] buffer = new byte[8192];
+                int length;
+
+                while ((length = input.read(buffer)) != -1) {
+                    output.write(buffer, 0, length);
+                }
+            }
+
+            Intent gameIntent =
+                    new Intent(this, Ps1Activity.class);
+
+            gameIntent.putExtra(
+                    "GAME_PATH",
+                    gameFile.getAbsolutePath()
+            );
+
+            startActivity(gameIntent);
+
         } catch (Exception e) {
             Toast.makeText(this,
-                "Não foi possível abrir os arquivos.",
-                Toast.LENGTH_LONG).show();
+                    "Erro ao copiar jogo: " + e.getMessage(),
+                    Toast.LENGTH_LONG).show();
         }
     }
 
@@ -136,15 +199,11 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
 
         if (requestCode == PICK_PS1_GAME &&
-                resultCode == RESULT_OK && data != null) {
+                resultCode == RESULT_OK &&
+                data != null &&
+                data.getData() != null) {
 
-            Uri gameUri = data.getData();
-
-            if (gameUri != null) {
-                Toast.makeText(this,
-                    "Jogo selecionado. O núcleo PS1 ainda precisa ser conectado.",
-                    Toast.LENGTH_LONG).show();
-            }
+            startPs1Game(data.getData());
         }
     }
 
