@@ -1,0 +1,56 @@
+
+name: CLASSIC RED MULTI APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build CLASSIC RED MULTI
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Instalar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Criar estrutura do projeto
+        run: |
+          mkdir -p output
+          mkdir -p project
+
+          cat > output/README.txt <<'EOF'
+          CLASSIC RED MULTI
+
+          Central de emulação Android:
+          - PlayStation 1
+          - PlayStation 2
+          - Super Nintendo
+          - Nintendo Entertainment System
+
+          Projeto em desenvolvimento.
+          Jogos comerciais e BIOS devem ser
+          fornecidos legalmente pelo usuário.
+          EOF
+
+      - name: Verificar estrutura
+        run: |
+          echo "CLASSIC RED MULTI preparado"
+          find . -maxdepth 3 -type f
+
+      - name: Enviar arquivos
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLASSIC-RED-MULTI
+          path: output/
