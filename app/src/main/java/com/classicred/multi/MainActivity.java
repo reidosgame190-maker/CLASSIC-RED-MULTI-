@@ -7,6 +7,8 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
+import android.content.Intent;
+import android.net.Uri;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.ScrollView;
@@ -17,9 +19,11 @@ public class MainActivity extends Activity {
 
     private LinearLayout layout;
 
-    private int red = Color.rgb(255, 35, 45);
-    private int black = Color.rgb(15, 15, 18);
-    private int white = Color.WHITE;
+    private final int red = Color.rgb(255, 35, 45);
+    private final int black = Color.rgb(15, 15, 18);
+    private final int white = Color.WHITE;
+
+    private static final int PICK_PS1_GAME = 1001;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,17 +58,10 @@ public class MainActivity extends Activity {
 
         addSpace();
 
-        addConsole("🎮 PLAYSTATION 1",
-                "Emulador PS1");
-
-        addConsole("🔥 PLAYSTATION 2",
-                "Emulador PS2");
-
-        addConsole("🕹️ SUPER NINTENDO",
-                "Emulador SNES");
-
-        addConsole("👾 NINTENDO NES",
-                "Emulador NES");
+        addConsole("🎮 PLAYSTATION 1", "Emulador PS1", true);
+        addConsole("🔥 PLAYSTATION 2", "Emulador PS2", false);
+        addConsole("🕹️ SUPER NINTENDO", "Emulador SNES", false);
+        addConsole("👾 NINTENDO NES", "Emulador NES", false);
 
         addSpace();
 
@@ -77,7 +74,7 @@ public class MainActivity extends Activity {
 
         TextView info = new TextView(this);
         info.setText(
-            "Adicione seus jogos para começar.\n\n" +
+            "Selecione seus jogos para começar.\n\n" +
             "Capas 3D | Favoritos | Jogos recentes\n" +
             "Salvamento | Controles Bluetooth"
         );
@@ -86,19 +83,11 @@ public class MainActivity extends Activity {
         info.setPadding(8, 15, 8, 15);
         layout.addView(info);
 
-        Button settings = new Button(this);
-        settings.setText("CONFIGURAÇÕES AUTOMÁTICAS");
-        settings.setOnClickListener(v ->
-            Toast.makeText(this,
-                "Perfil do dispositivo em desenvolvimento",
-                Toast.LENGTH_LONG).show()
-        );
-        layout.addView(settings);
-
         setContentView(scroll);
     }
 
-    private void addConsole(String name, String description) {
+    private void addConsole(String name, String description,
+                            boolean ps1) {
         Button button = new Button(this);
         button.setText(name + "\n" + description);
         button.setTextColor(white);
@@ -116,20 +105,52 @@ public class MainActivity extends Activity {
         params.setMargins(0, 10, 0, 10);
         layout.addView(button, params);
 
-        button.setOnClickListener(v ->
+        button.setOnClickListener(v -> {
+            if (ps1) {
+                openPs1Game();
+            } else {
+                Toast.makeText(this,
+                    "Este emulador ainda será integrado.",
+                    Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void openPs1Game() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.setType("*/*");
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+
+        try {
+            startActivityForResult(intent, PICK_PS1_GAME);
+        } catch (Exception e) {
             Toast.makeText(this,
-                "Motor de emulação: " + name +
-                " ainda será integrado.",
-                Toast.LENGTH_LONG).show()
-        );
+                "Não foi possível abrir os arquivos.",
+                Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode,
+            int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == PICK_PS1_GAME &&
+                resultCode == RESULT_OK && data != null) {
+
+            Uri gameUri = data.getData();
+
+            if (gameUri != null) {
+                Toast.makeText(this,
+                    "Jogo selecionado. O núcleo PS1 ainda precisa ser conectado.",
+                    Toast.LENGTH_LONG).show();
+            }
+        }
     }
 
     private void addSpace() {
         View space = new View(this);
         layout.addView(space,
-            new LinearLayout.LayoutParams(
-                1, 25
-            )
-        );
+            new LinearLayout.LayoutParams(1, 25));
     }
 }
