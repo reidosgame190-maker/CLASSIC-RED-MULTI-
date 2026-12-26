@@ -16,41 +16,59 @@ jobs:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
-      - name: Preparar Java
+      - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Instalar Android SDK
+      - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: true
+          packages: platform-tools
 
-      - name: Criar estrutura do projeto
+      - name: Preparar projeto
+        shell: bash
         run: |
           mkdir -p output
-          mkdir -p project
 
           cat > output/README.txt <<'EOF'
           CLASSIC RED MULTI
 
-          Central de emulação Android:
-          - PlayStation 1
-          - PlayStation 2
-          - Super Nintendo
-          - Nintendo Entertainment System
+          CONSOLES:
+          PlayStation 1
+          PlayStation 2
+          Super Nintendo
+          Nintendo NES
 
-          Projeto em desenvolvimento.
+          RECURSOS PLANEJADOS:
+          Interface preta e vermelha
+          Biblioteca de jogos
+          Capas 3D
+          Configuracao automatica
+          Salvamento de partidas
+          Controles Bluetooth
+          Otimizacao para Moto G06
+
           Jogos comerciais e BIOS devem ser
-          fornecidos legalmente pelo usuário.
+          fornecidos legalmente pelo usuario.
           EOF
 
-      - name: Verificar estrutura
+      - name: Verificar projeto
+        shell: bash
         run: |
-          echo "CLASSIC RED MULTI preparado"
-          find . -maxdepth 3 -type f
+          echo "CLASSIC RED MULTI"
+          echo "Android SDK configurado"
+          echo "Java:"
+          java -version
+          echo "Arquivos:"
+          find output -type f
 
-      - name: Enviar arquivos
+      - name: Publicar artefato
         uses: actions/upload-artifact@v4
         with:
           name: CLASSIC-RED-MULTI
           path: output/
+          if-no-files-found: error
